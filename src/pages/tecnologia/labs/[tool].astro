@@ -34,10 +34,14 @@ const config = forms[tool.id];
     <div class:list={['lab-panels', { 'lab-one-panel': config.input === false }]}>
       {config.input !== false && <label>Entrada <textarea id="lab-input" spellcheck="false" autocomplete="off" maxlength="1048576" /></label>}
       {config.second && <label>{config.second} <textarea id="lab-second" spellcheck="false" autocomplete="off" maxlength="1048576" /></label>}
-      {!config.second && <label>Resultado <textarea id="lab-output" spellcheck="false" readonly /></label>}
+      {!config.second && <label>Resultado
+        {tool.id === 'mi-ip'
+          ? <input id="lab-output" class="lab-ip-result" type="text" spellcheck="false" readonly />
+          : <textarea id="lab-output" spellcheck="false" readonly />}
+      </label>}
     </div>
     <div class="lab-actions">
-      <button type="button" class="lab-primary" data-action="run">Procesar</button>
+      <button type="button" class="lab-primary" data-action="run">{config.action ?? 'Procesar'}</button>
       <button type="button" data-action="example">Cargar ejemplo</button>
       <button type="button" data-action="clear">Limpiar</button>
       <button type="button" data-action="copy" disabled>Copiar resultado</button>
@@ -47,7 +51,7 @@ const config = forms[tool.id];
     <p id="lab-status" role="status"></p>
     <p id="lab-error" role="alert" hidden></p>
     <div id="lab-preview" class="lab-preview"></div>
-    <p class="meta lab-local">Procesamiento local en tu navegador.</p>
+    <p class="meta lab-local">{config.privacy ?? 'Procesamiento local en tu navegador.'}</p>
   </section>
 </Site>
 <script>

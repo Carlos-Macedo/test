@@ -44,3 +44,10 @@
 .lab-preview tr[data-change="modified"] { background: color-mix(in srgb, #ddaa22 22%, var(--surface)); }
 .lab-preview tr[data-change="added"] { background: color-mix(in srgb, #33aa66 22%, var(--surface)); }
 .lab-preview tr[data-change="removed"] { background: color-mix(in srgb, #dd5555 22%, var(--surface)); }
+
+.lab-tool .lab-ip-result {
+  display: block;
+  width: 100%;
+  margin-top: .4rem;
+  font-family: 'JetBrains Mono Variable', monospace;
+}

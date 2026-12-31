@@ -37,7 +37,7 @@ Los proyectos aprobados se agregan en `src/content/projects.ts` con título, des
 
 ## Umasapa Labs
 
-El catálogo tipado vive en `src/labs/catalog.ts` y la configuración de formularios en `src/labs/forms.ts`. Cada procesador de `src/labs/tools/` corresponde a una ruta estática bajo `/tecnologia/labs/`. El navegador carga el módulo de cada herramienta cuando se usa. Los datos de entrada se procesan en memoria, con un límite general de 1 MiB por operación y límites específicos para operaciones costosas. El tema es la única preferencia guardada.
+El catálogo tipado vive en `src/labs/catalog.ts` y la configuración de formularios en `src/labs/forms.ts`. Cada procesador de `src/labs/tools/` corresponde a una ruta estática bajo `/tecnologia/labs/`. El navegador carga el módulo de cada herramienta cuando se usa. Los datos de entrada se procesan en memoria, con un límite general de 1 MiB por operación y límites específicos para operaciones costosas. El tema es la única preferencia guardada. Mi IP consulta el endpoint del mismo dominio `/cdn-cgi/trace` al pulsar el botón y usa únicamente el campo `ip`. Para probarla fuera del dominio público, el servidor local necesita simular ese endpoint.
 
 Web Crypto calcula hashes, genera UUID y facilita la verificación de firmas. QRCode genera QR locales. YAML, Papa Parse, Marked y DOMPurify procesan formatos, cron-parser calcula ejecuciones, diff compara líneas, y Peculiar X.509 con ASN1.js inspeccionan material público. Los certificados de `tests/fixtures/` son ficticios y solo contienen material público.
 

@@ -10,7 +10,7 @@ export function mount(root: HTMLElement) {
   const input = root.querySelector<HTMLTextAreaElement>('#lab-input');
   const second = root.querySelector<HTMLTextAreaElement>('#lab-second');
   const fileInput = root.querySelector<HTMLInputElement>('#lab-file');
-  const output = root.querySelector<HTMLTextAreaElement>('#lab-output')!;
+  const output = root.querySelector<HTMLTextAreaElement | HTMLInputElement>('#lab-output')!;
   const status = root.querySelector<HTMLElement>('#lab-status')!;
   const error = root.querySelector<HTMLElement>('#lab-error')!;
   const preview = root.querySelector<HTMLElement>('#lab-preview')!;

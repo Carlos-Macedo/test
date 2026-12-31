@@ -18,6 +18,7 @@ const catalog = [
   { id: 'csv-json', title: 'CSV / JSON', description: 'Convierte datos tabulares y previsualiza sus filas.', category: convert, icon: Table },
   { id: 'markdown', title: 'Markdown Editor', description: 'Edita Markdown con vista previa y exportación HTML.', category: dev, icon: FileText },
   { id: 'colores', title: 'Conversor de colores', description: 'Convierte HEX, RGB y HSL y calcula el contraste.', category: dev, icon: Palette },
+  { id: 'mi-ip', title: 'Mi IP', description: 'Consulta y copia tu dirección IP pública.', category: infra, icon: Network },
   { id: 'subnet', title: 'Subredes IPv4', description: 'Calcula rangos de red y hosts a partir de un CIDR.', category: infra, icon: Network },
   { id: 'x509', title: 'Visor X.509', description: 'Inspecciona certificados públicos y su vigencia.', category: cert, icon: BadgeCheck },
   { id: 'csr', title: 'CSR Decoder', description: 'Inspecciona solicitudes PKCS #10 y su autofirma.', category: cert, icon: FileKey },

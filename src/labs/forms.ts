@@ -10,6 +10,8 @@ interface Form {
   file?: string;
   note?: string;
   live?: boolean;
+  action?: string;
+  privacy?: string;
 }
 
 const select = (name: string, label: string, ...options: string[]): Field => ({ name, label, options });
@@ -36,6 +38,12 @@ export const forms: Record<ToolId, Form> = {
   'csv-json': { example: 'nombre,ciudad\nAna,Lima\nLuis,Cusco', fields: [select('mode', 'Operación', 'CSV a JSON', 'JSON a CSV'), select('delimiter', 'Delimitador', 'Coma', 'Punto y coma', 'Tabulador'), select('headers', 'Encabezados', 'Sí', 'No'), select('spreadsheet', 'Proteger fórmulas al exportar', 'Sí', 'No')] },
   markdown: { example: '# Hola, Labs\n\n| Ciudad | País |\n| --- | --- |\n| Lima | Perú |\n\n```js\nconst local = true;\n```', live: true, note: 'La vista previa admite tablas y código. Los recursos externos y el HTML ejecutable quedan deshabilitados.' },
   colores: { input: false, fields: [field('color', 'HEX, RGB o HSL', '#29b6e8'), field('picker', 'Selector visual', '#29b6e8', 'color'), field('against', 'Color de contraste', '#10131e')] },
+  'mi-ip': {
+    input: false,
+    action: 'Consultar mi IP',
+    note: 'Muestra la dirección pública que ve Umasapa. Si usas una VPN o un proxy, verás la IP de esa conexión.',
+    privacy: 'La consulta se hace a Umasapa al pulsar el botón. La herramienta no guarda el resultado.',
+  },
   subnet: { example: '192.0.2.25/27', note: 'Usa una dirección IPv4 y un prefijo entre /0 y /32.' },
   x509: { ...publicInput, file: publicCert },
   csr: { ...publicInput, file: csr },

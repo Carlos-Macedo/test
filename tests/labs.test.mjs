@@ -64,3 +64,12 @@ test('UUID v4, variantes, límites y mayúsculas', () => {
   assert.throws(() => createUuids(0, false));
   assert.throws(() => createUuids(501, false));
 });
+
+test('Mi IP solo acepta el campo ip con una IPv4 o IPv6 válida', async () => {
+  const { readPublicIp } = await import('../src/labs/tools/mi-ip.ts');
+  assert.equal(readPublicIp('h=umasapa.pe\nip=192.0.2.1\nts=1\n'), '192.0.2.1');
+  assert.equal(readPublicIp('ip=2001:db8::42\r\n'), '2001:db8::42');
+  assert.throws(() => readPublicIp('ip=256.0.0.1'));
+  assert.throws(() => readPublicIp('ip=::::'));
+  assert.throws(() => readPublicIp('<html>404</html>'));
+});

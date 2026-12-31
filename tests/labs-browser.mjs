@@ -27,7 +27,7 @@ try {
   page.on('request', (request) => requests.push(request.url()));
   await page.goto(origin + labs);
   const cards = page.locator('.lab-tile');
-  assert.equal(await cards.count(), 21);
+  assert.equal(await cards.count(), 22);
   await page.getByRole('searchbox').fill('subredes');
   assert.equal(await page.locator('.lab-tile:visible').count(), 1);
   await page.getByRole('searchbox').fill('');
@@ -114,6 +114,21 @@ try {
   await page.getByRole('button', { name: 'Procesar', exact: true }).click();
   await page.getByRole('alert').filter({ hasText: 'tiempo límite' }).waitFor();
 
+  let ipRequests = 0;
+  await page.route('**/cdn-cgi/trace', async (route) => {
+    ipRequests++;
+    await route.fulfill({ status: 200, contentType: 'text/plain', body: 'h=umasapa.pe\nip=2001:db8::42\n' });
+  });
+  await page.goto(origin + labs + 'mi-ip/');
+  const consult = page.getByRole('button', { name: 'Consultar mi IP' });
+  await consult.waitFor();
+  assert.equal(ipRequests, 0);
+  await consult.click();
+  await page.getByText('Resultado listo.').waitFor();
+  assert.equal(await page.getByLabel('Resultado').inputValue(), '2001:db8::42');
+  assert.equal(ipRequests, 1);
+  await page.unroute('**/cdn-cgi/trace');
+
   await open('json');
   await page.getByLabel('Archivo local').setInputFiles({
     name: 'grande.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ text: 'x'.repeat(900_000) })),
@@ -132,7 +147,7 @@ try {
   assert.deepEqual(await context.cookies(), []);
   assert.deepEqual(unexpected, []);
   assert.deepEqual(errors, []);
-  console.log('21 herramientas verificadas en Docker. También pasaron el filtro, móvil, tema claro, teclado, modo sin conexión y privacidad.');
+  console.log('22 herramientas verificadas en Docker. También pasaron el filtro, móvil, tema claro, teclado, modo sin conexión y privacidad.');
 } finally {
   await browser.close();
 }
