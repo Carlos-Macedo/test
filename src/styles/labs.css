@@ -51,3 +51,59 @@
   margin-top: .4rem;
   font-family: 'JetBrains Mono Variable', monospace;
 }
+
+.lab-example { margin-top: 1.75rem; display: grid; gap: .6rem; }
+.lab-example a { justify-self: start; }
+.lab-editor-field { min-width: 0; }
+.lab-editor {
+  position: relative;
+  display: block;
+  padding-inline-start: var(--gutter-width, 2.4rem);
+  margin-top: .4rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--surface);
+}
+.lab-editor:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.lab-editor-content { position: relative; display: block; min-width: 0; }
+.lab-editor textarea, .lab-highlight, .lab-line-numbers {
+  font: .9rem/1.5 'JetBrains Mono Variable', monospace;
+  padding: .6rem .75rem;
+  tab-size: 4;
+  white-space: pre;
+}
+.lab-tool .lab-editor textarea {
+  position: relative;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  overflow: auto;
+}
+.lab-line-numbers {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--gutter-width, 2.4rem);
+  padding-inline: .45rem;
+  overflow: hidden;
+  color: var(--muted);
+  background: var(--panel);
+  text-align: end;
+  user-select: none;
+}
+.lab-highlight { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.lab-tool .lab-editor-colored { color: transparent; caret-color: var(--text); }
+.lab-editor-colored::selection { color: transparent; background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.lab-highlight :is(.hljs-attr, .hljs-name, .hljs-section, .hljs-selector-tag) { color: var(--accent); }
+.lab-highlight :is(.hljs-string, .hljs-link, .hljs-code) { color: #8cdaa9; }
+.lab-highlight :is(.hljs-number, .hljs-literal, .hljs-meta) { color: #ffbc86; }
+.lab-highlight :is(.hljs-comment, .hljs-quote) { color: var(--muted); }
+[data-theme="light"] .lab-highlight :is(.hljs-string, .hljs-link, .hljs-code) { color: #176739; }
+[data-theme="light"] .lab-highlight :is(.hljs-number, .hljs-literal, .hljs-meta) { color: #934400; }
+@media (forced-colors: active) {
+  .lab-highlight { display: none; }
+  .lab-tool .lab-editor-colored { color: CanvasText; }
+}

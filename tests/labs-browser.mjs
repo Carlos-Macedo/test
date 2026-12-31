@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { X509Certificate } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
@@ -21,6 +22,7 @@ try {
     return route.abort();
   });
   const page = await context.newPage();
+  page.setDefaultTimeout(10_000);
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const requests = [];
@@ -38,12 +40,12 @@ try {
 
   async function open(id) {
     assert.equal((await page.goto(origin + labs + id + '/')).status(), 200);
-    await page.getByRole('button', { name: 'Procesar' }).waitFor();
+    await page.locator('[data-action=run]').waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390, id);
   }
 
   async function run(pattern, action = 'Procesar') {
-    await page.getByRole('button', { name: action, exact: true }).click();
+    await (action === 'Procesar' ? page.locator('[data-action=run]') : page.getByRole('button', { name: action, exact: true })).click();
     await page.locator('#lab-status, #lab-error').filter({ hasText: /Resultado listo|.+/ }).first().waitFor();
     await page.waitForFunction(() => document.querySelector('#lab-status').textContent !== 'Procesando…');
     assert.equal(await page.locator('#lab-error').isVisible(), false, page.url() + ' ' + await page.locator('#lab-error').textContent());
@@ -101,7 +103,7 @@ try {
   await run(/Versión: 3/);
   await page.getByRole('button', { name: 'Limpiar' }).click();
   await page.getByLabel('Entrada', { exact: true }).fill('-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----');
-  await page.getByRole('button', { name: 'Procesar', exact: true }).click();
+  await page.locator('[data-action=run]').click();
   await page.getByRole('alert').filter({ hasText: 'Solo se aceptan bloques PEM' }).waitFor();
 
   await open('markdown');
@@ -111,8 +113,39 @@ try {
   await open('regex');
   await page.getByLabel('Patrón JavaScript').fill('(a+)+$');
   await page.getByLabel('Entrada', { exact: true }).fill('a'.repeat(30) + '!');
-  await page.getByRole('button', { name: 'Procesar', exact: true }).click();
+  await page.locator('[data-action=run]').click();
   await page.getByRole('alert').filter({ hasText: 'tiempo límite' }).waitFor();
+
+  await open('base64');
+  await page.getByLabel('Entrada', { exact: true }).fill('hola');
+  await run(/^aG9sYQ==$/);
+  await page.getByLabel('Operación').selectOption('Decodificar');
+  assert.equal(await page.locator('[data-action=run]').textContent(), 'Decodificar Base64');
+  await page.getByLabel('Entrada', { exact: true }).fill('aG9sYQ==');
+  await run(/^hola$/);
+  await page.getByLabel('Entrada', { exact: true }).fill('aG9sYQ=');
+  await page.locator('[data-action=run]').click();
+  await page.getByRole('alert').filter({ hasText: 'Base64 inválido' }).waitFor();
+
+  await open('subnet');
+  await page.getByLabel('Entrada', { exact: true }).fill('192.0.2.0/24');
+  await run(/Hosts utilizables: 254/);
+
+  await open('colores');
+  await page.getByLabel('HEX, RGB o HSL').fill('#000000');
+  await page.getByLabel('Color de contraste').fill('#ffffff');
+  await run(/21\.00:1/);
+
+  await open('x509');
+  await run(/labs\.example\.test/, 'Cargar ejemplo');
+  const reference = new X509Certificate(certificate);
+  const report = await page.getByLabel('Resultado').inputValue();
+  assert.ok(report.includes(reference.subject));
+  assert.ok(report.includes(reference.issuer));
+  assert.ok(report.includes(`Serial number: ${reference.serialNumber.toLowerCase()}`));
+  assert.ok(report.includes(reference.validFromDate.toISOString()));
+  assert.ok(report.includes(reference.validToDate.toISOString()));
+  assert.ok(report.includes(reference.fingerprint256.replaceAll(':', '').toLowerCase()));
 
   let ipRequests = 0;
   await page.route('**/cdn-cgi/trace', async (route) => {
@@ -134,11 +167,17 @@ try {
     name: 'grande.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ text: 'x'.repeat(900_000) })),
   });
   await run(/"text"/);
+  await page.getByRole('button', { name: 'Cargar ejemplo' }).click();
+  await page.locator('.lab-highlight .hljs-attr').first().waitFor();
+  assert.equal(await page.locator('.lab-line-numbers').first().textContent(), '1\n');
+  await page.getByLabel('Entrada', { exact: true }).fill('{\n  "a": 1\n}');
+  await page.locator('.lab-highlight .hljs-number').first().waitFor();
+  assert.equal(await page.locator('.lab-line-numbers').first().textContent(), '1\n2\n3\n');
   requests.length = 0;
   await context.setOffline(true);
   await page.getByRole('button', { name: 'Limpiar' }).click();
   await page.getByLabel('Entrada', { exact: true }).fill('{"k":1,"k":2}');
-  await page.getByRole('button', { name: 'Procesar', exact: true }).focus();
+  await page.locator('[data-action=run]').focus();
   await page.keyboard.press('Enter');
   await page.getByText(/Claves duplicadas conservadas/).waitFor();
   assert.deepEqual(requests, []);

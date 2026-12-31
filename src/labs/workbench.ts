@@ -1,3 +1,4 @@
+import { mountEditors } from './editors';
 import type { Processor, Result } from './types';
 
 const modules = import.meta.glob<{ process: Processor }>('./tools/*.ts');
@@ -20,6 +21,22 @@ export function mount(root: HTMLElement) {
   const example = root.querySelector<HTMLButtonElement>('[data-action="example"]')!;
   const controls = [...root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-field]')];
   const defaults = controls.map((control) => control.value);
+  const mode = root.querySelector<HTMLSelectElement>('[data-field="mode"]');
+  const runButton = root.querySelector<HTMLButtonElement>('[data-action="run"]')!;
+  const defaultAction = runButton.textContent!;
+  const refreshEditors = mountEditors(root, id, mode);
+  const actions: Record<string, Record<string, string>> = {
+    json: { Validar: 'Validar JSON', Minificar: 'Minificar JSON' },
+    base64: { Decodificar: 'Decodificar Base64' },
+    timestamp: { 'Fecha a timestamp': 'Convertir fecha', 'Timestamp actual': 'Obtener timestamp actual' },
+    'json-yaml': { 'YAML a JSON': 'Convertir a JSON' },
+    'csv-json': { 'JSON a CSV': 'Convertir a CSV' },
+  };
+  function refresh() {
+    runButton.textContent = actions[id]?.[mode?.value ?? ''] ?? defaultAction;
+    refreshEditors();
+  }
+
   let generation = 0;
   let timer: ReturnType<typeof setTimeout>;
 
@@ -32,6 +49,7 @@ export function mount(root: HTMLElement) {
     preview.replaceChildren();
     downloads.replaceChildren();
     copy.disabled = true;
+    refresh();
   }
 
   function download(name: string, data: BlobPart, type: string) {
@@ -58,6 +76,7 @@ export function mount(root: HTMLElement) {
       downloads.append(button);
     }
     status.textContent = 'Resultado listo.';
+    refresh();
   }
 
   async function run() {
@@ -92,6 +111,7 @@ export function mount(root: HTMLElement) {
     if (second) second.value = '';
     if (fileInput) fileInput.value = '';
     controls.forEach((control, index) => { control.value = defaults[index]; });
+    refresh();
   }
 
   root.addEventListener('click', async (event) => {
@@ -139,4 +159,5 @@ export function mount(root: HTMLElement) {
   });
   example.hidden = !certificateExample && root.dataset.example === undefined && controls.length === 0;
   root.hidden = false;
+  refresh();
 }

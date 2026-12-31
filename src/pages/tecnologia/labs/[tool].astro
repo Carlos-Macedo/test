@@ -1,4 +1,6 @@
 ---
+import LabEditor from '../../../components/LabEditor.astro';
+import { blogGuide, guides } from '../../../labs/guides';
 import Site from '../../../layouts/Site.astro';
 import { labsPath, tools } from '../../../labs/catalog';
 import { forms } from '../../../labs/forms';
@@ -11,6 +13,7 @@ export function getStaticPaths() {
 const { tool } = Astro.props;
 const { icon: Icon } = tool;
 const config = forms[tool.id];
+const [action, example] = guides[tool.id];
 ---
 <Site title={`${tool.title} · Umasapa Labs`} description={tool.description}>
   <a class="back inline-block mb-5" href={labsPath}>Volver a Umasapa Labs</a>
@@ -32,26 +35,29 @@ const config = forms[tool.id];
       {config.file && <label>Archivo local <input id="lab-file" type="file" accept={config.file === '*' ? undefined : config.file} multiple={tool.id === 'certificate-chain'} /></label>}
     </div>
     <div class:list={['lab-panels', { 'lab-one-panel': config.input === false }]}>
-      {config.input !== false && <label>Entrada <textarea id="lab-input" spellcheck="false" autocomplete="off" maxlength="1048576" /></label>}
-      {config.second && <label>{config.second} <textarea id="lab-second" spellcheck="false" autocomplete="off" maxlength="1048576" /></label>}
-      {!config.second && <label>Resultado
-        {tool.id === 'mi-ip'
-          ? <input id="lab-output" class="lab-ip-result" type="text" spellcheck="false" readonly />
-          : <textarea id="lab-output" spellcheck="false" readonly />}
-      </label>}
+      {config.input !== false && <LabEditor id="lab-input" label="Entrada" />}
+      {config.second && <LabEditor id="lab-second" label={config.second} />}
+      {!config.second && (tool.id === 'mi-ip'
+        ? <label>Resultado <input id="lab-output" class="lab-ip-result" type="text" spellcheck="false" readonly /></label>
+        : <LabEditor id="lab-output" label="Resultado" readonly />)}
     </div>
     <div class="lab-actions">
-      <button type="button" class="lab-primary" data-action="run">{config.action ?? 'Procesar'}</button>
+      <button type="button" class="lab-primary" data-action="run">{action}</button>
       <button type="button" data-action="example">Cargar ejemplo</button>
       <button type="button" data-action="clear">Limpiar</button>
       <button type="button" data-action="copy" disabled>Copiar resultado</button>
       <span id="lab-downloads"></span>
     </div>
-    {config.second && <label>Resultado <textarea id="lab-output" spellcheck="false" readonly /></label>}
+    {config.second && <LabEditor id="lab-output" label="Resultado" readonly />}
     <p id="lab-status" role="status"></p>
     <p id="lab-error" role="alert" hidden></p>
     <div id="lab-preview" class="lab-preview"></div>
     <p class="meta lab-local">{config.privacy ?? 'Procesamiento local en tu navegador.'}</p>
+  </section>
+  <section class="card lab-example" aria-labelledby="example-title">
+    <h2 id="example-title">Ejemplo práctico</h2>
+    <p>{example}</p>
+    {tool.id !== 'mi-ip' && <a class="back" href={blogGuide}>Cómo probamos Umasapa Labs</a>}
   </section>
 </Site>
 <script>

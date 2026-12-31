@@ -10,7 +10,6 @@ interface Form {
   file?: string;
   note?: string;
   live?: boolean;
-  action?: string;
   privacy?: string;
 }
 
@@ -40,7 +39,6 @@ export const forms: Record<ToolId, Form> = {
   colores: { input: false, fields: [field('color', 'HEX, RGB o HSL', '#29b6e8'), field('picker', 'Selector visual', '#29b6e8', 'color'), field('against', 'Color de contraste', '#10131e')] },
   'mi-ip': {
     input: false,
-    action: 'Consultar mi IP',
     note: 'Muestra la dirección pública que ve Umasapa. Si usas una VPN o un proxy, verás la IP de esa conexión.',
     privacy: 'La consulta se hace a Umasapa al pulsar el botón. La herramienta no guarda el resultado.',
   },

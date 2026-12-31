@@ -1,0 +1,18 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  readonly?: boolean;
+}
+const { id, label, readonly = false } = Astro.props;
+---
+<div class="lab-editor-field">
+  <label for={id}>{label}</label>
+  <div class="lab-editor">
+    <pre class="lab-line-numbers" aria-hidden="true"></pre>
+    <div class="lab-editor-content">
+      <pre class="lab-highlight" aria-hidden="true" hidden></pre>
+      <textarea {id} data-editor spellcheck="false" autocomplete="off" wrap="off" {readonly} maxlength={readonly ? undefined : 1048576} />
+    </div>
+  </div>
+</div>
