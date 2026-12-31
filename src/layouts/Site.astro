@@ -12,7 +12,17 @@ interface Props {
 const { title, description, article = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL('/og-umasapa.jpg', Astro.site);
-const links = [['/', 'Inicio'], ['/tecnologia/', 'Tecnología'], ['/blog/', 'Blog']];
+const links = [
+  ['/', 'Inicio'],
+  ['/tecnologia/', 'Tecnología'],
+  ['/tecnologia/labs/', 'Herramientas'],
+  ['/blog/', 'Blog'],
+];
+const pathname = Astro.url.pathname;
+const currentLink = links.reduce((active, [href]) =>
+  href.length > active.length && (pathname === href || (href !== '/' && pathname.startsWith(href))) ? href : active,
+  pathname === '/' ? '/' : '',
+);
 const year = new Intl.DateTimeFormat('es-PE', { year: 'numeric', timeZone: 'America/Lima' }).format(new Date());
 ---
 <!doctype html>
@@ -51,7 +61,7 @@ const year = new Intl.DateTimeFormat('es-PE', { year: 'numeric', timeZone: 'Amer
         <a class="brand" href="/" aria-label="Umasapa, inicio">Umasapa</a>
         <nav aria-label="Principal" class="flex flex-wrap items-center gap-x-4">
           {links.map(([href, label]) => (
-            <a href={href} aria-current={Astro.url.pathname === href ? 'page' : Astro.url.pathname.startsWith(href) && href !== '/' ? 'location' : undefined}>{label}</a>
+            <a href={href} aria-current={currentLink === href ? (pathname === href ? 'page' : 'location') : undefined}>{label}</a>
           ))}
           <button id="theme" type="button" aria-label="Modo claro" aria-pressed="false" hidden>
             <Sun size={21} class="sun" aria-hidden="true" />
