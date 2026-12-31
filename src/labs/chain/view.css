@@ -1,0 +1,84 @@
+.chain-view { display: grid; gap: 1rem; overflow-wrap: anywhere; }
+.chain-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.chain-stat, .chain-detail {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: .85rem;
+  padding: .85rem 1rem;
+}
+.chain-stat dd { font-size: 1.5rem; font-weight: 700; }
+.chain-layout { display: grid; gap: 1.25rem; align-items: start; }
+.chain-view :is(.chain-tree, .chain-children, .chain-relations) { list-style: none; padding: 0; }
+.chain-tree { display: grid; gap: 1rem; }
+.chain-view .chain-children {
+  padding-inline-start: clamp(.45rem, 1.5vw, 1.25rem);
+  margin-inline-start: .6rem;
+  border-inline-start: 1px solid var(--line);
+}
+.chain-connection { position: relative; padding-block: .45rem; }
+.chain-connection::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(-1 * clamp(.45rem, 1.5vw, 1.25rem));
+  top: 50%;
+  width: clamp(.45rem, 1.5vw, 1.25rem);
+  border-top: 1px solid var(--line);
+}
+.lab-tool .chain-node {
+  display: grid;
+  gap: .26rem;
+  width: 100%;
+  justify-items: start;
+  text-align: start;
+  padding: .8rem 1rem;
+  background: var(--panel);
+  border-radius: .85rem;
+}
+.lab-tool .chain-node[aria-pressed="true"] { border-color: var(--accent); }
+.chain-node strong { font-size: 1.12rem; line-height: 1.25; }
+.chain-node-type { color: var(--muted); font-size: .88rem; }
+.chain-temporal, .chain-signature {
+  display: inline-block;
+  padding: .15rem .5rem;
+  border-radius: .45rem;
+  font-size: .82rem;
+  font-weight: 600;
+}
+.chain-view [data-state="valid"] { background: #133729; color: #a7efc8; }
+.chain-view [data-state="review"], .chain-notice { color: #ffd28c; }
+.chain-view [data-state="review"] { background: #3d2d1d; }
+[data-theme="light"] .chain-view [data-state="valid"] { background: #d9f5e4; color: #125235; }
+[data-theme="light"] :is(.chain-view [data-state="review"], .chain-notice) { color: #764400; }
+[data-theme="light"] .chain-view [data-state="review"] { background: #fff0cf; }
+.chain-relations li { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; margin-block: .35rem; }
+.lab-tool .chain-reference {
+  border: 0;
+  min-height: 2rem;
+  padding: .2rem .35rem;
+  color: var(--accent);
+  background: transparent;
+  text-align: start;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.chain-detail { display: grid; gap: .65rem; min-width: 0; }
+.chain-detail h3 { font-size: 1.15rem; font-weight: 650; }
+.chain-fields dt { font-size: .82rem; color: var(--muted); }
+.chain-fields dd { margin-bottom: .4rem; }
+.chain-technical { border-top: 1px solid var(--line); padding-top: .6rem; }
+.chain-technical summary { color: var(--accent); }
+.chain-technical dl { margin-top: .6rem; }
+.chain-technical pre { max-height: 24rem; overflow: auto; font-size: .8rem; }
+.chain-text { margin-block: 1rem; }
+.chain-text > summary { cursor: pointer; color: var(--accent); }
+@media (min-width: 760px) {
+  .chain-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .chain-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+/* Keep deep chains readable on narrow screens. */
+.chain-children .chain-children .chain-children .chain-children {
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+  border: 0;
+}
+.chain-children .chain-children .chain-children .chain-children > li > .chain-connection::before { display: none; }

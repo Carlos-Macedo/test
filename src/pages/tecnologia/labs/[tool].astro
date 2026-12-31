@@ -5,6 +5,7 @@ import Site from '../../../layouts/Site.astro';
 import { labsPath, tools } from '../../../labs/catalog';
 import { forms } from '../../../labs/forms';
 import '../../../styles/labs.css';
+import chainStyles from '../../../labs/chain/view.css?inline';
 
 export function getStaticPaths() {
   return tools.map((tool) => ({ params: { tool: tool.id }, props: { tool } }));
@@ -14,8 +15,10 @@ const { tool } = Astro.props;
 const { icon: Icon } = tool;
 const config = forms[tool.id];
 const [action, example] = guides[tool.id];
+const isChain = tool.id === 'certificate-chain';
 ---
 <Site title={`${tool.title} · Umasapa Labs`} description={tool.description}>
+  {isChain && <style is:inline set:html={chainStyles} />}
   <a class="back inline-block mb-5" href={labsPath}>Volver a Umasapa Labs</a>
   <div class="heading">
     <Icon size={28} class="mb-2" aria-hidden="true" />
@@ -34,10 +37,10 @@ const [action, example] = guides[tool.id];
       ))}
       {config.file && <label>Archivo local <input id="lab-file" type="file" accept={config.file === '*' ? undefined : config.file} multiple={tool.id === 'certificate-chain'} /></label>}
     </div>
-    <div class:list={['lab-panels', { 'lab-one-panel': config.input === false }]}>
+    <div class:list={['lab-panels', { 'lab-one-panel': config.input === false || isChain }]}>
       {config.input !== false && <LabEditor id="lab-input" label="Entrada" />}
       {config.second && <LabEditor id="lab-second" label={config.second} />}
-      {!config.second && (tool.id === 'mi-ip'
+      {!isChain && !config.second && (tool.id === 'mi-ip'
         ? <label>Resultado <input id="lab-output" class="lab-ip-result" type="text" spellcheck="false" readonly /></label>
         : <LabEditor id="lab-output" label="Resultado" readonly />)}
     </div>
@@ -52,6 +55,12 @@ const [action, example] = guides[tool.id];
     <p id="lab-status" role="status"></p>
     <p id="lab-error" role="alert" hidden></p>
     <div id="lab-preview" class="lab-preview"></div>
+    {isChain && (
+      <details class="chain-text">
+        <summary>Ver informe en texto</summary>
+        <LabEditor id="lab-output" label="Resultado" readonly />
+      </details>
+    )}
     <p class="meta lab-local">{config.privacy ?? 'Procesamiento local en tu navegador.'}</p>
   </section>
   <section class="card lab-example" aria-labelledby="example-title">

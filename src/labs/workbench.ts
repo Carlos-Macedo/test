@@ -142,6 +142,8 @@ export function mount(root: HTMLElement) {
           await navigator.clipboard.writeText(output.value);
           status.textContent = 'Resultado copiado.';
         } catch {
+          const report = output.closest("details");
+          if (report) report.open = true;
           output.focus();
           output.select();
           status.textContent = 'Seleccionamos el resultado para que lo copies.';

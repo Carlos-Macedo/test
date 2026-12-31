@@ -93,6 +93,67 @@ try {
     await run(pattern);
   }
 
+  await open('certificate-chain');
+  const fixture = (name) => readFile(new URL(`chain/${name}.pem`, fixtures), 'utf8');
+  const [chainLeaf, intermediate, rootA, rootB, crossA, crossB] = await Promise.all(
+    ['leaf', 'intermediate', 'root-A', 'root-B', 'A-by-B', 'B-by-A'].map(fixture),
+  );
+  // A fixed instant makes validity assertions independent of the host clock.
+  const issued = new X509Certificate(chainLeaf).validFromDate.getTime();
+  await page.clock.setFixedTime(issued + 86400_000);
+  const graph = page.getByRole('region', { name: 'Cadena de certificación' });
+
+  async function inspect(pem, report) {
+    await page.getByLabel('Entrada', { exact: true }).fill(pem);
+    await run(report);
+    await graph.waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  }
+
+  await inspect(chainLeaf + intermediate + rootA + chainLeaf, /Duplicados: 1/);
+  assert.equal(await graph.locator('.chain-node').count(), 3);
+  assert.deepEqual(await graph.locator('.chain-summary dd').allTextContents(), ['4', '3', '0', '0']);
+  assert.deepEqual(await graph.locator('.chain-node strong').allTextContents(), ['Autoridad A', 'Autoridad intermedia', 'lab.example.test']);
+  assert.equal(await graph.locator('.chain-connection').filter({ hasText: 'Firma verificada' }).count(), 2);
+  assert.match(await graph.innerText(), /Raíz autofirmada/);
+  assert.match(await graph.innerText(), /Confianza de la cadena: sin evaluar. Revocación: no consultada./);
+  assert.equal(await page.locator('.chain-text').getAttribute('open'), null);
+  await page.getByText('Ver informe en texto').click();
+  assert.equal(await page.getByLabel('Resultado', { exact: true }).isVisible(), true);
+  await page.getByText('Ver informe en texto').click();
+  await graph.getByRole('button', { name: /lab.example.test/ }).focus();
+  await page.keyboard.press('Enter');
+  const technical = graph.locator('.chain-technical');
+  assert.equal(await technical.getAttribute('open'), null);
+  await technical.getByText('Detalles técnicos').click();
+  await technical.getByText('Número de serie', { exact: true }).waitFor();
+
+  await inspect(chainLeaf, /Emisor faltante/);
+  assert.match(await graph.innerText(), /Emisor faltante/);
+  await page.clock.setFixedTime(issued - 86400_000);
+  await inspect(chainLeaf, /Aún no vigente/);
+  assert.deepEqual(await graph.locator('.chain-summary dd').allTextContents(), ['1', '0', '0', '1']);
+  await page.clock.setFixedTime(new X509Certificate(chainLeaf).validToDate.getTime() + 1000);
+  await inspect(chainLeaf, /Vencido/);
+  assert.deepEqual(await graph.locator('.chain-summary dd').allTextContents(), ['1', '0', '1', '0']);
+
+  await inspect(chainLeaf + intermediate + rootA + rootB + crossA, /certificación cruzada/);
+  await graph.getByText('2 emisores candidatos', { exact: true }).waitFor();
+  assert.equal(await graph.locator('.chain-node').count(), 5);
+  assert.equal(await graph.locator('.chain-relations').filter({ hasText: 'Firma verificada' }).count() >= 1, true);
+
+  await inspect(crossA + crossB, /Posible ciclo/);
+  assert.equal(await graph.locator('.chain-node').count(), 2);
+  assert.equal(await graph.locator('.chain-connection').count(), 0);
+  await graph.getByText('Posible ciclo', { exact: true }).first().waitFor();
+
+  const damaged = Buffer.from(chainLeaf.replace(/-----[^-]+-----|\s/g, ''), 'base64');
+  damaged[damaged.length - 1] ^= 1;
+  const invalid = '-----BEGIN CERTIFICATE-----\n' + damaged.toString('base64') + '\n-----END CERTIFICATE-----\n';
+  await inspect(invalid + intermediate, /Firma inválida/);
+  await graph.locator('.chain-connection').getByText('Firma inválida', { exact: true }).waitFor();
+  await page.clock.setFixedTime(Date.now());
+
   await open('x509');
   await run(/labs\.example\.test/, 'Cargar ejemplo');
   await page.getByRole('button', { name: 'Limpiar' }).click();
