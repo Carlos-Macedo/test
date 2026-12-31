@@ -1,0 +1,56 @@
+---
+import Site from '../../../layouts/Site.astro';
+import { labsPath, tools } from '../../../labs/catalog';
+import { forms } from '../../../labs/forms';
+import '../../../styles/labs.css';
+
+export function getStaticPaths() {
+  return tools.map((tool) => ({ params: { tool: tool.id }, props: { tool } }));
+}
+
+const { tool } = Astro.props;
+const { icon: Icon } = tool;
+const config = forms[tool.id];
+---
+<Site title={`${tool.title} · Umasapa Labs`} description={tool.description}>
+  <a class="back inline-block mb-5" href={labsPath}>Volver a Umasapa Labs</a>
+  <div class="heading">
+    <Icon size={28} class="mb-2" aria-hidden="true" />
+    <h1>{tool.title}</h1>
+    <p class="description">{tool.description}</p>
+    {config.note && <p class="meta mt-3">{config.note}</p>}
+  </div>
+  <noscript><p class="card">Activa JavaScript para procesar los datos localmente.</p></noscript>
+  <section class="lab-tool" data-tool={tool.id} data-certificate-example={tool.category === 'Certificados digitales'} data-example={config.example} data-example-second={config.exampleSecond} data-live={config.live} hidden>
+    <div class="lab-controls">
+      {config.fields?.map(({ name, label, options, type, value }) => (
+        <label>{label}
+          {options ? <select data-field={name}>{options.map((option) => <option>{option}</option>)}</select>
+            : <input data-field={name} type={type ?? 'text'} value={value ?? ''} autocomplete="off" spellcheck="false" />}
+        </label>
+      ))}
+      {config.file && <label>Archivo local <input id="lab-file" type="file" accept={config.file === '*' ? undefined : config.file} multiple={tool.id === 'certificate-chain'} /></label>}
+    </div>
+    <div class:list={['lab-panels', { 'lab-one-panel': config.input === false }]}>
+      {config.input !== false && <label>Entrada <textarea id="lab-input" spellcheck="false" autocomplete="off" maxlength="1048576" /></label>}
+      {config.second && <label>{config.second} <textarea id="lab-second" spellcheck="false" autocomplete="off" maxlength="1048576" /></label>}
+      {!config.second && <label>Resultado <textarea id="lab-output" spellcheck="false" readonly /></label>}
+    </div>
+    <div class="lab-actions">
+      <button type="button" class="lab-primary" data-action="run">Procesar</button>
+      <button type="button" data-action="example">Cargar ejemplo</button>
+      <button type="button" data-action="clear">Limpiar</button>
+      <button type="button" data-action="copy" disabled>Copiar resultado</button>
+      <span id="lab-downloads"></span>
+    </div>
+    {config.second && <label>Resultado <textarea id="lab-output" spellcheck="false" readonly /></label>}
+    <p id="lab-status" role="status"></p>
+    <p id="lab-error" role="alert" hidden></p>
+    <div id="lab-preview" class="lab-preview"></div>
+    <p class="meta lab-local">Procesamiento local en tu navegador.</p>
+  </section>
+</Site>
+<script>
+  import { mount } from '../../../labs/workbench';
+  mount(document.querySelector<HTMLElement>('.lab-tool')!);
+</script>

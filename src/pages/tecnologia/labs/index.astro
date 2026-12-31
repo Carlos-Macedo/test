@@ -1,0 +1,63 @@
+---
+import { Search } from '@lucide/astro';
+import Site from '../../../layouts/Site.astro';
+import { categories, labsPath, tools } from '../../../labs/catalog';
+import '../../../styles/labs.css';
+---
+<Site title="Umasapa Labs · Herramientas para desarrolladores" description="Herramientas, experimentos y soluciones para desarrolladores. Sin registros, sin publicidad y sin complicaciones.">
+  <a class="back inline-block mb-5" href="/tecnologia/">Tecnología</a>
+  <div class="heading">
+    <h1>Umasapa Labs</h1>
+    <p class="description">Herramientas, experimentos y soluciones para desarrolladores. Sin registros, sin publicidad y sin complicaciones.</p>
+  </div>
+  <div id="lab-filters" class="lab-filters" hidden>
+    <label class="lab-search"><Search size={20} aria-hidden="true" /><span class="sr-only">Buscar herramienta</span>
+      <input type="search" placeholder="Buscar herramienta…" autocomplete="off" />
+    </label>
+    <label>Categoría
+      <select><option value="">Todas</option>{categories.map((category) => <option>{category}</option>)}</select>
+    </label>
+  </div>
+  <p class="sr-only" id="lab-count" role="status"></p>
+  <p id="lab-empty" class="card" hidden>No se encontraron herramientas.</p>
+  <ul class="lab-grid">
+    {tools.map(({ id, title, description, category, icon: Icon }) => (
+      <li data-category={category}>
+        <a class="card lab-tile" href={labsPath + id + '/'}>
+          <Icon size={25} aria-hidden="true" />
+          <h2>{title}</h2>
+          <p>{description}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="meta lab-local">Procesamiento local en tu navegador.</p>
+</Site>
+
+<script>
+  const filters = document.querySelector<HTMLElement>('#lab-filters')!;
+  const input = filters.querySelector('input')!;
+  const category = filters.querySelector('select')!;
+  const cards = document.querySelectorAll<HTMLElement>('.lab-grid li');
+  const count = document.querySelector('#lab-count')!;
+  const empty = document.querySelector<HTMLElement>('#lab-empty')!;
+  const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+  function filter() {
+    const terms = normalize(input.value.trim()).split(/\s+/);
+    let visible = 0;
+    for (const card of cards) {
+      const text = normalize(card.textContent + ' ' + card.dataset.category);
+      card.hidden = Boolean(category.value && card.dataset.category !== category.value) ||
+        !terms.every((term) => text.includes(term));
+      if (!card.hidden) visible++;
+    }
+    count.textContent = `${visible} herramientas visibles.`;
+    empty.hidden = visible > 0;
+  }
+
+  input.addEventListener('input', filter);
+  category.addEventListener('change', filter);
+  filters.hidden = false;
+  filter();
+</script>
