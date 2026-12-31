@@ -37,6 +37,7 @@
   --action-hover: #38bdf8;
   --action-text: #051322;
   font-family: 'Inter Variable', sans-serif;
+  background-color: var(--surface);
 }
 
 :root[data-theme='light'] {
@@ -52,7 +53,7 @@
   --action-text: #fff;
 }
 
-body { background: var(--surface); color: var(--text); }
+body { color: var(--text); }
 a, button { transition: color .18s, background-color .18s; }
 a:hover, button:hover { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
