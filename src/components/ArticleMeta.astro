@@ -1,0 +1,13 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { articleDate, readingMinutes } from '../content/articles';
+interface Props { article: CollectionEntry<'blog'> }
+const { article } = Astro.props;
+const { published, category, tags } = article.data;
+---
+<div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm meta">
+  <span>{category}</span>
+  <time datetime={published.toISOString()}>{articleDate(published)}</time>
+  <span>{readingMinutes(article.body)} min de lectura</span>
+</div>
+{tags.length > 0 && <ul aria-label="Etiquetas" class="flex flex-wrap gap-2">{tags.map((tag) => <li class="pill">{tag}</li>)}</ul>}

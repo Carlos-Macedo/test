@@ -1,0 +1,303 @@
+---
+// Coordinates in the 750 × 510 reference rendering of the artwork.
+const eyeRegions = [
+  [80, 229, 93, 244],
+  [108, 209, 120, 223],
+  [588, 286, 605, 309],
+  [632, 286, 648, 309],
+];
+const paperRegion = [
+  [376, 346], [378, 320], [390, 308], [420, 301], [451, 301], [470, 319],
+  [475, 343], [514, 365], [514, 374], [497, 370], [464, 350], [449, 360],
+  [432, 356], [418, 347], [395, 347], [380, 353],
+];
+const point = ([x, y]: number[]) => `${x / 7.5}% ${y / 5.1}%`;
+const eyes = eyeRegions.map(([left, top, right, bottom]) => [
+  [left, top], [right, top], [right, bottom], [left, bottom],
+]);
+const cutouts = [...eyes, paperRegion].map((region) => [...region, region[0], [0, 0]].map(point).join(', '));
+const image = {
+  src: '/umasapa-banner-720.webp',
+  srcset: '/umasapa-banner-360.webp 360w, /umasapa-banner-720.webp 720w, /umasapa-banner-1440.webp 1440w',
+  sizes: '(max-width: 600px) calc(100vw - 32px), (max-width: 812px) calc(100vw - 64px), 750px',
+  width: 720,
+  height: 490,
+  alt: '',
+  decoding: 'async' as const,
+};
+---
+
+<div class="home-banner" aria-hidden="true">
+  <svg class="banner-filter" width="0" height="0" focusable="false">
+    <filter id="banner-dark-violet" color-interpolation-filters="sRGB">
+      <!-- Brighten the purple fabric through its red channel. The blue linework has almost no red. -->
+      <feColorMatrix type="matrix" values="
+        1.53 0 0 0 0
+        0.65 1 0 0 0
+        0.45 0 1 0 0
+        0 0 0 1 0" />
+    </filter>
+  </svg>
+  <div class="illustration" style={[
+    `--gesture-cutouts: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${cutouts.join(', ')});`,
+    `--paper-cutout: polygon(${paperRegion.map(point).join(', ')});`,
+  ].join(' ')}>
+    <div class="clock-cutout">
+      <div class="gesture-base"><img class="base" {...image} fetchpriority="high" /></div>
+    </div>
+    {eyes.map((eye) => <img class="gesture eye" style={`clip-path: polygon(${eye.map(point).join(', ')});`} {...image} />)}
+    <span class="paper-target"></span>
+    <img class="gesture paper-arm" {...image} />
+    <img class="layer cloud-left" {...image} />
+    <img class="layer cloud-right" {...image} />
+    <img class="layer steam" {...image} />
+    <div class="clock">
+      <span class="hour-hand"></span>
+      <span class="minute-hand"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const banner = document.querySelector('.home-banner');
+  if (banner) {
+    let visible = false;
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      banner.toggleAttribute('data-visible', visible);
+    }).observe(banner);
+
+    const illustration = banner.querySelector<HTMLElement>('.illustration');
+    if (illustration) {
+      const tracksPointer = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+      let frame = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+
+      window.addEventListener('pointermove', (event) => {
+        if (!visible || !tracksPointer.matches || (event.pointerType !== 'mouse' && event.pointerType !== 'pen')) return;
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const bounds = illustration.getBoundingClientRect();
+          const x = (pointerX - bounds.left - bounds.width / 2) / window.innerWidth;
+          const y = (pointerY - bounds.top - bounds.height / 2) / Math.max(window.innerHeight, bounds.height);
+          illustration.style.setProperty('--look-x', `${Math.max(-0.65, Math.min(0.65, x * 1.5))}%`);
+          illustration.style.setProperty('--look-y', `${Math.max(-0.65, Math.min(0.65, y * 1.5))}%`);
+        });
+      }, { passive: true });
+
+      function resetLook() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        illustration?.style.removeProperty('--look-x');
+        illustration?.style.removeProperty('--look-y');
+      }
+      document.documentElement.addEventListener('pointerleave', resetLook);
+      window.addEventListener('blur', resetLook);
+    }
+
+    const clock = banner.querySelector<HTMLElement>('.clock');
+    if (clock && CSS.supports('mask-composite', 'exclude')) {
+      const timeInPeru = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'America/Lima',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      let timer: number;
+      function updateClock() {
+        window.clearTimeout(timer);
+        const now = new Date();
+        const [hours, minutes] = timeInPeru.format(now).split(':').map(Number);
+        clock?.style.setProperty('--hour-angle', `${(hours % 12) * 30 + minutes * 0.5}deg`);
+        clock?.style.setProperty('--minute-angle', `${minutes * 6}deg`);
+        banner?.setAttribute('data-clock-ready', '');
+        if (!document.hidden) {
+          timer = window.setTimeout(updateClock, 60_000 - now.getTime() % 60_000);
+        }
+      }
+      updateClock();
+      document.addEventListener('visibilitychange', updateClock);
+    }
+  }
+</script>
+
+<style>
+  .home-banner {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    padding-block: clamp(.4rem, 1.6vw, 1.25rem);
+  }
+
+  .home-banner::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(ellipse at 48% 64%, #6837e323, transparent 58%),
+      radial-gradient(ellipse at 52% 45%, #008cff23, transparent 67%);
+    content: '';
+  }
+
+  .illustration {
+    position: relative;
+    width: min(100%, 750px);
+
+    /* Rectangles in the original artwork, shared by the cutouts and the base mask. */
+    --left-width: 40%;
+    --right-start: 82%;
+    --cloud-height: 24%;
+    --steam-left: 17.1%;
+    --steam-top: 45.2%;
+    --steam-width: 2.3%;
+    --steam-height: 5.8%;
+  }
+
+  .banner-filter { position: absolute; }
+  img { display: block; width: 100%; height: auto; }
+  :global([data-theme='dark']) .base { filter: url(#banner-dark-violet); }
+  .layer { display: none; }
+
+  .clock { display: none; }
+
+  .home-banner[data-clock-ready] .clock-cutout {
+    /* Cut the original hands out while preserving the illustrated clock face. */
+    mask: linear-gradient(#000 0 0),
+      linear-gradient(#000 0 0) 63.6% 20.7% / 8% 8.8% no-repeat;
+    mask-composite: exclude;
+  }
+
+  .home-banner[data-clock-ready] .clock {
+    display: block;
+    position: absolute;
+    left: 61.85%;
+    top: 25.65%;
+    translate: -50% -50%;
+    width: 11%;
+    aspect-ratio: 1;
+    color: #008cff;
+  }
+
+  .clock span, .clock::after {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    background: currentColor;
+  }
+
+  .clock span {
+    width: 4%;
+    border-radius: 999px;
+    transform-origin: center bottom;
+  }
+
+  .hour-hand {
+    height: 31%;
+    transform: translate(-50%, -100%) rotate(var(--hour-angle));
+  }
+
+  .minute-hand {
+    height: 44%;
+    transform: translate(-50%, -100%) rotate(var(--minute-angle));
+  }
+
+  .clock::after {
+    content: '';
+    width: 11%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: -50% -50%;
+  }
+
+  .gesture, .paper-target { display: none; }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    @supports (clip-path: polygon(evenodd, 0 0, 100% 0, 0 100%)) {
+      .gesture-base { clip-path: var(--gesture-cutouts); }
+
+      .gesture {
+        display: block;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .eye {
+        translate: var(--look-x, 0%) var(--look-y, 0%);
+        transition: translate 140ms ease-out;
+      }
+
+      .paper-target {
+        display: block;
+        position: absolute;
+        inset: 59% 35% 25% 49%;
+        z-index: 1;
+      }
+
+      .paper-arm {
+        clip-path: var(--paper-cutout);
+        transform-origin: 69.6% 73%;
+        transition: transform 360ms ease-out;
+      }
+
+      .paper-target:hover + .paper-arm { transform: rotate(6deg); }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (mask-composite: exclude) {
+      .base {
+        /* Mask positions use the space remaining after the mask size is subtracted. */
+        mask:
+          linear-gradient(#000 0 0),
+          linear-gradient(#000 0 0) left top / var(--left-width) var(--cloud-height) no-repeat,
+          linear-gradient(#000 0 0) right top / calc(100% - var(--right-start)) var(--cloud-height) no-repeat,
+          linear-gradient(#000 0 0) 17.503% 47.983% / var(--steam-width) var(--steam-height) no-repeat;
+        mask-composite: exclude;
+      }
+
+      .layer {
+        display: block;
+        position: absolute;
+        inset: 0;
+      }
+
+      .cloud-left {
+        clip-path: inset(0 calc(100% - var(--left-width)) calc(100% - var(--cloud-height)) 0);
+        animation: drift 7s ease-in-out infinite alternate paused;
+      }
+
+      .cloud-right {
+        clip-path: inset(0 0 calc(100% - var(--cloud-height)) var(--right-start));
+        animation: drift 9s ease-in-out infinite alternate-reverse paused;
+      }
+
+      .steam {
+        clip-path: inset(
+          var(--steam-top)
+          calc(100% - var(--steam-left) - var(--steam-width))
+          calc(100% - var(--steam-top) - var(--steam-height))
+          var(--steam-left)
+        );
+        transform-origin: 18.25% 51%;
+        animation: rise 2.8s ease-out infinite paused;
+      }
+
+      .home-banner[data-visible] .layer { animation-play-state: running; }
+    }
+  }
+
+  @keyframes drift {
+    from { transform: translate(-1.65%, .15%); }
+    to { transform: translate(1.65%, -.55%); }
+  }
+
+  @keyframes rise {
+    0% { transform: translateY(.5%) scale(.86); opacity: .2; }
+    24% { opacity: 1; }
+    90%, 100% { transform: translateY(-1.5%) scale(1.08); opacity: 0; }
+  }
+</style>

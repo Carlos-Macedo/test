@@ -1,0 +1,177 @@
+---
+import { ArrowUpRight, BookOpen, Cloud, Layers, Orbit, Rocket, SunMoon, X } from '@lucide/astro';
+import Site from '../../layouts/Site.astro';
+import { articleUrl, publishedArticles } from '../../content/articles';
+
+const icons = { astro: Rocket, tailwind: Layers, vortex: Orbit, hosting: Cloud, theme: SunMoon, default: BookOpen };
+const articles = await publishedArticles();
+---
+<Site title="Blog · Umasapa" description="Notas de Umasapa sobre desarrollo de software y tecnología.">
+  <div class="heading">
+    <h1>Blog</h1>
+    <p class="description">Notas sobre desarrollo de software y tecnología.</p>
+  </div>
+  {articles.length ? (
+    <ul class="article-list">
+      {articles.map((article) => {
+        const Icon = icons[article.data.cover];
+        return (
+          <li class="article-row">
+            <div class:list={['article-cover', article.data.cover]} aria-hidden="true"><Icon /></div>
+            <div class="article-summary">
+              <p class="meta">{[article.data.tags[0], article.data.category].filter(Boolean).join(' · ')}</p>
+              <h2>{article.data.title}</h2>
+              <p class="meta">{article.data.description}</p>
+              <a class="article-action" href={articleUrl(article)} data-article aria-label={`Leer artículo: ${article.data.title}`}>
+                Leer artículo <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  ) : <p class="card empty">Aún no hay artículos publicados.</p>}
+  <dialog class="reader" aria-labelledby="reader-title">
+    <div class="reader-bar">
+      <a class="article-action reader-link" href="/blog/">Abrir página <ArrowUpRight size={16} aria-hidden="true" /></a>
+      <form method="dialog">
+        <button class="reader-close" aria-label="Cerrar artículo" autofocus><X size={23} aria-hidden="true" /></button>
+      </form>
+    </div>
+    <div class="reader-content"></div>
+  </dialog>
+</Site>
+
+<script>
+  const list = document.querySelector('.article-list');
+  const reader = document.querySelector<HTMLDialogElement>('.reader');
+  const content = reader?.querySelector('.reader-content');
+  const readerLink = reader?.querySelector<HTMLAnchorElement>('.reader-link');
+  if (list && reader && content && readerLink && typeof reader.showModal === 'function') {
+    let trigger: HTMLAnchorElement | null = null;
+    let request: AbortController | undefined;
+    list.addEventListener('click', async (event) => {
+      if (!(event instanceof MouseEvent) || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('[data-article]') : null;
+      if (!link) return;
+      event.preventDefault();
+      request?.abort();
+      request = new AbortController();
+      const { signal } = request;
+
+      try {
+        const response = await fetch(link.href, { signal });
+        if (!response.ok) throw new Error('El artículo no está disponible');
+        const article = new DOMParser()
+          .parseFromString(await response.text(), 'text/html')
+          .querySelector('[data-article-body]');
+        const title = article?.querySelector('h1');
+        if (!article || !title) throw new Error('El artículo no tiene contenido');
+        if (signal.aborted) return;
+        title.id = 'reader-title';
+        trigger = link;
+        readerLink.href = link.href;
+        content.replaceChildren(article);
+        reader.showModal();
+        reader.scrollTop = 0;
+      } catch {
+        if (!signal.aborted) window.location.assign(link.href);
+      }
+    });
+    reader.addEventListener('click', (event) => {
+      if (event.target === reader) reader.close();
+    });
+    reader.addEventListener('close', () => {
+      if (reader.open) return;
+      content.replaceChildren();
+      trigger?.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  .article-list {
+    border: 1px solid var(--line);
+    border-radius: 1.15rem;
+    padding-inline: clamp(.85rem, 2.25vw, 1.6rem);
+  }
+
+  .article-row {
+    display: grid;
+    grid-template-columns: clamp(3.75rem, 10vw, 7rem) minmax(0, 1fr);
+    gap: clamp(.75rem, 2.2vw, 1.3rem);
+    align-items: start;
+    padding-block: clamp(1.15rem, 3vw, 2rem);
+  }
+
+  .article-row + .article-row { border-top: 1px solid var(--line); }
+
+  .article-cover {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: clamp(.65rem, 1.8vw, 1.2rem);
+    background: var(--panel);
+    color: var(--accent);
+    overflow: hidden;
+  }
+
+  .article-cover :global(svg) { width: 43%; height: 43%; stroke-width: 1.65; }
+  .article-cover.astro { background: radial-gradient(at top left, #542781, #150e22 82%); color: #fff3ff; }
+  .article-cover.tailwind { background: radial-gradient(ellipse at center, #12383a, #091519 80%); color: #a3fff4; }
+  .article-cover.vortex { background: radial-gradient(circle, #165572, #07131c 69%); color: #8ee7ff; }
+  .article-cover.hosting { background: #d9efff; color: #005cae; }
+  .article-cover.theme { background: linear-gradient(140deg, #bce8fb 50%, #263650 50%); color: #16334f; }
+  .article-cover.theme :global(svg) { background: #e2f4fb; border-radius: 50%; padding: 9%; width: 59%; height: 59%; }
+
+  .article-summary { display: grid; justify-items: start; gap: .65rem; }
+  .article-summary h2 { font-size: clamp(1.15rem, 2vw, 1.5rem); }
+
+  .article-action {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    min-height: 2.55rem;
+    padding: .32rem .9rem;
+    font-size: .9rem;
+    font-weight: 600;
+  }
+  .article-action:hover { background: var(--panel); }
+
+  .reader {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(48rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    background: var(--surface);
+    color: var(--text);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .reader::backdrop { background: #070a13b8; }
+  :global(html:has(.reader[open])) { overflow: hidden; }
+  .reader-bar {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .5rem clamp(.85rem, 4vw, 2rem);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .reader-close { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: .55rem; cursor: pointer; }
+  .reader-content { padding: clamp(1rem, 4vw, 2rem); }
+  .reader :global(#reader-title) {
+    font-size: clamp(1.6rem, 4vw, 2.35rem);
+    letter-spacing: -.035em;
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+import { Boxes, Braces, CodeXml, Database, GitFork, Terminal } from '@lucide/astro';
+import Site from '../layouts/Site.astro';
+import { projects } from '../content/projects';
+
+const categories = [
+  { title: 'Desarrollo de software', icon: CodeXml, detail: 'Aplicaciones web, automatización y herramientas que simplifican procesos.' },
+  { title: 'Lenguajes de programación', icon: Braces, detail: 'Ruby para aplicaciones y automatización. TypeScript para interfaces y herramientas web.', tools: ['Ruby', 'TypeScript'] },
+  { title: 'Frameworks', icon: Boxes, detail: 'Aplicaciones web con Ruby on Rails y sitios estáticos con Astro.', tools: ['Ruby on Rails', 'Astro'] },
+  { title: 'Bases de datos', icon: Database, detail: 'Modelado relacional con PostgreSQL y almacenamiento en memoria con Redis.', tools: ['PostgreSQL', 'Redis'] },
+  { title: 'Infraestructura y DevOps', icon: Terminal, detail: 'Entornos Linux, contenedores Docker y flujos de trabajo en GitHub.', tools: ['Linux', 'Docker', 'GitHub'] },
+  { title: 'Open Source', icon: GitFork, detail: 'Herramientas de código abierto para construir y mantener software.' },
+];
+---
+<Site title="Tecnología · Umasapa" description="Lenguajes, frameworks e infraestructura que exploramos en Umasapa.">
+  <div class="heading">
+    <h1>Tecnología</h1>
+    <p class="description">Áreas y herramientas que exploramos para construir software.</p>
+  </div>
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {categories.map(({ title, detail, icon: Icon, tools }) => (
+      <li class="card flex flex-col gap-3">
+        <Icon size={23} aria-hidden="true" />
+        <h2>{title}</h2>
+        <p class="leading-relaxed">{detail}</p>
+        {tools && <ul class="mt-auto flex flex-wrap gap-2 pt-2">{tools.map((tool) => <li class="pill">{tool}</li>)}</ul>}
+      </li>
+    ))}
+  </ul>
+  {projects.length > 0 && (
+    <section class="mt-10" aria-labelledby="proyectos">
+      <h2 id="proyectos" class="mb-4">Proyectos</h2>
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {projects.map(({ title, description, url }) => (
+          <li class="card">
+            <h3 class="mb-2 font-semibold">{url ? <a class="back" href={url}>{title}</a> : title}</h3>
+            <p>{description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Site>

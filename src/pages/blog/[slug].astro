@@ -1,0 +1,25 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Site from '../../layouts/Site.astro';
+import ArticleMeta from '../../components/ArticleMeta.astro';
+import { publishedArticles } from '../../content/articles';
+
+export async function getStaticPaths() {
+  return (await publishedArticles()).map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+interface Props { article: CollectionEntry<'blog'> }
+const { article } = Astro.props;
+const { Content } = await render(article);
+---
+<Site title={`${article.data.title} · Umasapa`} description={article.data.description} article>
+  <a class="back mb-6 inline-block" href="/blog/">Volver al blog</a>
+  <article data-article-body>
+    <div class="heading">
+      <h1>{article.data.title}</h1>
+      <p class="description">{article.data.description}</p>
+      <ArticleMeta article={article} />
+    </div>
+    <div class="prose"><Content /></div>
+  </article>
+</Site>

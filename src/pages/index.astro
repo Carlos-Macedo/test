@@ -1,0 +1,15 @@
+---
+import Site from '../layouts/Site.astro';
+import HomeBanner from '../components/HomeBanner.astro';
+
+const description = 'Desarrollamos software, exploramos nuevas tecnologías y construimos soluciones digitales desde Perú.';
+---
+<Site title="Umasapa · Ideas que se convierten en tecnología" description={description}>
+  <HomeBanner />
+  <section aria-labelledby="inicio" class="intro">
+    <h1 id="inicio">Somos Umasapa.</h1>
+    <p class="tagline">Ideas que se convierten en tecnología.</p>
+    <p class="description">{description}</p>
+    <a class="cta block text-center" href="/tecnologia/">Conoce nuestra tecnología</a>
+  </section>
+</Site>

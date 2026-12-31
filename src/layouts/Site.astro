@@ -1,0 +1,75 @@
+---
+import { Sun, Moon } from '@lucide/astro';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import spaceGroteskLatin from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+  article?: boolean;
+}
+const { title, description, article = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const links = [['/', 'Inicio'], ['/tecnologia/', 'Tecnología'], ['/blog/', 'Blog']];
+const year = new Intl.DateTimeFormat('es-PE', { year: 'numeric', timeZone: 'America/Lima' }).format(new Date());
+---
+<!doctype html>
+<html lang="es-PE" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={spaceGroteskLatin} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Umasapa" />
+    <meta property="og:locale" content="es_PE" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('umasapa-theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <div class="site">
+      <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <a class="brand" href="/" aria-label="Umasapa, inicio">Umasapa</a>
+        <nav aria-label="Principal" class="flex flex-wrap items-center gap-x-4">
+          {links.map(([href, label]) => (
+            <a href={href} aria-current={Astro.url.pathname === href ? 'page' : Astro.url.pathname.startsWith(href) && href !== '/' ? 'location' : undefined}>{label}</a>
+          ))}
+          <button id="theme" type="button" aria-label="Modo claro" aria-pressed="false" hidden>
+            <Sun size={21} class="sun" aria-hidden="true" />
+            <Moon size={21} class="moon" aria-hidden="true" />
+          </button>
+        </nav>
+      </header>
+      <main id="contenido" tabindex="-1"><slot /></main>
+      <footer>© <span id="year">{year}</span> UMASAPA S.A.C.S · Perú</footer>
+    </div>
+    <script>
+      const root = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>('#theme');
+      if (button) {
+        button.hidden = false;
+        button.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
+        button.addEventListener('click', () => {
+          const light = root.dataset.theme !== 'light';
+          root.dataset.theme = light ? 'light' : 'dark';
+          button.setAttribute('aria-pressed', String(light));
+          try { localStorage.setItem('umasapa-theme', root.dataset.theme); } catch {}
+        });
+      }
+      const year = document.querySelector('#year');
+      if (year) year.textContent = new Intl.DateTimeFormat('es-PE', { year: 'numeric', timeZone: 'America/Lima' }).format(new Date());
+    </script>
+  </body>
+</html>
