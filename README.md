@@ -35,9 +35,28 @@ Usa bloques de código con el lenguaje indicado para activar el resaltado. La co
 
 Los proyectos aprobados se agregan en `src/content/projects.ts` con título, descripción y URL opcional. La página Tecnología muestra el bloque cuando se agrega el primer proyecto. Las herramientas de la página se presentan como líneas de exploración.
 
+## Umasapa Labs
+
+El catálogo tipado vive en `src/labs/catalog.ts` y la configuración de formularios en `src/labs/forms.ts`. Cada procesador de `src/labs/tools/` corresponde a una ruta estática bajo `/tecnologia/labs/`. El navegador carga el módulo de cada herramienta cuando se usa. Los datos de entrada se procesan en memoria, con un límite general de 1 MiB por operación y límites específicos para operaciones costosas. El tema es la única preferencia guardada.
+
+Web Crypto calcula hashes, genera UUID y facilita la verificación de firmas. QRCode genera QR locales. YAML, Papa Parse, Marked y DOMPurify procesan formatos, cron-parser calcula ejecuciones, diff compara líneas, y Peculiar X.509 con ASN1.js inspeccionan material público. Los certificados de `tests/fixtures/` son ficticios y solo contienen material público.
+
+### Pruebas con Docker
+
+```sh
+npm ci
+npm test
+npm run check
+npm run build
+docker run --rm --name umasapa-labs-preview -p 127.0.0.1:4324:80 \
+  -v "$PWD/dist:/usr/share/nginx/html:ro" nginx:alpine
+```
+
+Con el contenedor en ejecución, abre `http://127.0.0.1:4324/tecnologia/labs/`. Desde otra terminal, ejecuta `CHROME_PATH="/ruta/al/ejecutable/de/Chrome" npm run test:browser`. Puedes indicar otro servidor local con `LABS_ORIGIN`.
+
 ## DigitalOcean App Platform
 
-Sube `umasapa-2.0` para revisión y abre una pull request hacia la rama conectada a producción. Antes de fusionar, verifica que el componente existente sea un **Static Site**, que App Platform apunte al repositorio y la rama correctos y que use los ajustes de la tabla. Confirma en la consulta oficial de SUNAT la denominación del RUC 20607171743. Las fichas públicas consultadas coinciden en **UMASAPA S.A.C.S**.
+Sube `umasapa-labs` para revisión y abre una pull request hacia la rama conectada a producción. Antes de fusionar, verifica que el componente existente sea un **Static Site**, que App Platform apunte al repositorio y la rama correctos y que use los ajustes de la tabla. Confirma en la consulta oficial de SUNAT la denominación del RUC 20607171743. Las fichas públicas consultadas coinciden en **UMASAPA S.A.C.S**.
 
 Con Autodeploy habilitado, la fusión en la rama conectada inicia la compilación y el despliegue. Si Autodeploy está deshabilitado, se requiere un despliegue manual o autorización para habilitarlo.
 
