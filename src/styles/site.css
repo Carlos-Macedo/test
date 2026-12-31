@@ -53,7 +53,21 @@
   --action-text: #fff;
 }
 
-body { color: var(--text); }
+body {
+  isolation: isolate;
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+/* Paint the viewport independently of scroll and native form focus. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--surface);
+  pointer-events: none;
+}
 a, button { transition: color .18s, background-color .18s; }
 a:hover, button:hover { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
