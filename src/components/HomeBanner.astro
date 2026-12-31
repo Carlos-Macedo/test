@@ -19,7 +19,7 @@ const cutouts = [...eyes, paperRegion].map((region) => [...region, region[0], [0
 const image = {
   src: '/umasapa-banner-720.webp',
   srcset: '/umasapa-banner-360.webp 360w, /umasapa-banner-720.webp 720w, /umasapa-banner-1440.webp 1440w',
-  sizes: '(max-width: 600px) calc(100vw - 32px), (max-width: 812px) calc(100vw - 64px), 750px',
+  sizes: '(max-width: 600px) calc(100vw - 32px), (max-width: 752px) calc(100vw - 64px), 690px',
   width: 720,
   height: 490,
   alt: '',
@@ -130,7 +130,7 @@ const image = {
     isolation: isolate;
     display: grid;
     place-items: center;
-    padding-block: clamp(.4rem, 1.6vw, 1.25rem);
+    padding-block: clamp(.3rem, 1.2vw, 1rem);
   }
 
   .home-banner::before {
@@ -144,7 +144,7 @@ const image = {
 
   .illustration {
     position: relative;
-    width: min(100%, 750px);
+    width: min(100%, 690px);
 
     /* Rectangles in the original artwork, shared by the cutouts and the base mask. */
     --left-width: 40%;

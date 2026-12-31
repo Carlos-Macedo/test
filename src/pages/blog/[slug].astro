@@ -10,7 +10,8 @@ export async function getStaticPaths() {
 
 interface Props { article: CollectionEntry<'blog'> }
 const { article } = Astro.props;
-const { Content } = await render(article);
+const { Content, headings } = await render(article);
+const sections = headings.filter(({ depth }) => depth === 2);
 ---
 <Site title={`${article.data.title} · Umasapa`} description={article.data.description} article>
   <a class="back mb-6 inline-block" href="/blog/">Volver al blog</a>
@@ -20,6 +21,14 @@ const { Content } = await render(article);
       <p class="description">{article.data.description}</p>
       <ArticleMeta article={article} />
     </div>
+    {sections.length >= 4 && (
+      <nav class="article-toc" aria-label="Índice del artículo">
+        <p>En este artículo</p>
+        <ul>
+          {sections.map(({ slug, text }) => <li><a href={`#${encodeURIComponent(slug)}`}>{text}</a></li>)}
+        </ul>
+      </nav>
+    )}
     <div class="prose"><Content /></div>
   </article>
 </Site>

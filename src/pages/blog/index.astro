@@ -1,7 +1,7 @@
 ---
-import { ArrowUpRight, BookOpen, Cloud, Layers, Orbit, Rocket, SunMoon, X } from '@lucide/astro';
+import { ArrowUpRight, BookOpen, Cloud, Layers, Orbit, Rocket, Rss, SunMoon, X } from '@lucide/astro';
 import Site from '../../layouts/Site.astro';
-import { articleUrl, publishedArticles } from '../../content/articles';
+import { articleDate, articleUrl, publishedArticles, readingMinutes } from '../../content/articles';
 
 const icons = { astro: Rocket, tailwind: Layers, vortex: Orbit, hosting: Cloud, theme: SunMoon, default: BookOpen };
 const articles = await publishedArticles();
@@ -10,6 +10,7 @@ const articles = await publishedArticles();
   <div class="heading">
     <h1>Blog</h1>
     <p class="description">Notas sobre desarrollo de software y tecnología.</p>
+    <a class="article-action rss-link" href="/rss.xml"><Rss size={16} aria-hidden="true" /> RSS del blog</a>
   </div>
   {articles.length ? (
     <ul class="article-list">
@@ -21,6 +22,7 @@ const articles = await publishedArticles();
             <div class="article-summary">
               <p class="meta">{[article.data.tags[0], article.data.category].filter(Boolean).join(' · ')}</p>
               <h2>{article.data.title}</h2>
+              <p class="meta"><time datetime={article.data.published.toISOString()}>{articleDate(article.data.published)}</time> · {readingMinutes(article.body)} min de lectura</p>
               <p class="meta">{article.data.description}</p>
               <a class="article-action" href={articleUrl(article)} data-article aria-label={`Leer artículo: ${article.data.title}`}>
                 Leer artículo <ArrowUpRight size={17} aria-hidden="true" />
@@ -78,6 +80,21 @@ const articles = await publishedArticles();
       } catch {
         if (!signal.aborted) window.location.assign(link.href);
       }
+    });
+    content.addEventListener('click', (event) => {
+      if (!(event instanceof MouseEvent) || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>('.article-toc a')
+        : null;
+      if (!link) return;
+      const id = decodeURIComponent(link.hash.slice(1));
+      const heading = content.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+      if (!heading) return;
+      event.preventDefault();
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'start' });
     });
     reader.addEventListener('click', (event) => {
       if (event.target === reader) reader.close();
@@ -139,6 +156,7 @@ const articles = await publishedArticles();
     font-size: .9rem;
     font-weight: 600;
   }
+  .rss-link { margin-top: .85rem; }
   .article-action:hover { background: var(--panel); }
 
   .reader {
@@ -153,6 +171,7 @@ const articles = await publishedArticles();
     color: var(--text);
     overflow: auto;
     overscroll-behavior: contain;
+    scroll-padding-top: 4.75rem;
   }
 
   .reader::backdrop { background: #070a13b8; }

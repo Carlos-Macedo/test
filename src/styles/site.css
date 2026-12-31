@@ -115,3 +115,21 @@ h2 { font-size: 1.38rem; font-weight: 650; line-height: 1.2; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+.article-toc {
+  max-width: 72ch;
+  margin-bottom: 1.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: var(--panel);
+}
+.article-toc p { font-weight: 600; margin-bottom: .35rem; }
+.article-toc ul { padding-left: 1.2rem; list-style: disc; }
+.article-toc a {
+  display: inline-block;
+  padding-block: .2rem;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
